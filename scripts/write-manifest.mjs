@@ -18,6 +18,10 @@ if (!/^[0-9a-f]{64}$/.test(buildFingerprint)) {
   process.exit(1);
 }
 
+// What the graph may be relied on for. The deployment and the Journey Service read lastServiceDate and usableUntil as the
+// coverage horizon, so both carry the usable date; the last day that has any trip is kept beside it.
+const usableUntil = validity.effective.usableUntil ?? validity.effective.lastServiceDate;
+
 const manifest = {
   schema: 'otp-graph-manifest-v2',
   territory: need('--territory'),
@@ -30,10 +34,10 @@ const manifest = {
     osm: { name: sources.osm.name, url: sources.osm.url, publisherUrl: sources.osm.publisherUrl, publisherMd5Url: sources.osm.publisherMd5Url, md5: sources.osm.md5, sha256: need('--osm-sha256'), bytes: sources.osm.bytes, license: sources.osm.license, attribution: sources.osm.attribution },
   },
   configurationSha256: need('--config-sha256'),
-  gtfsValidity: { referenceDate: validity.referenceDate, ...validity.effective, verdict: validity.verdict },
+  gtfsValidity: { referenceDate: validity.referenceDate, ...validity.effective, lastServiceDate: usableUntil, lastScheduledDate: validity.effective.lastServiceDate, verdict: validity.verdict },
   graph: { file: 'graph.obj', bytes: Number(need('--graph-bytes')), sha256: need('--graph-sha256'), compressed: { file: 'graph.obj.zst', bytes: Number(need('--compressed-bytes')), sha256: need('--compressed-sha256') } },
   routingCheck: { verdict: smoke.verdict, itineraryCount: smoke.itineraryCount, itinerariesWithTransit: smoke.itinerariesWithTransit, query: smoke.query },
-  usableUntil: validity.effective.lastServiceDate,
+  usableUntil,
   note: 'The graph answers transit queries only for dates inside the GTFS validity above. After usableUntil rebuild from a newer feed.',
 };
 writeFileSync(need('--out'), `${JSON.stringify(manifest, null, 2)}\n`);

@@ -4,7 +4,7 @@
   "gtfs": {
     "enabled": true,
     "minimumFutureDays": 1,
-    "expiryWarningDays": [21, 14, 7],
+    "expiryWarningDays": [21, 14, 7, 3],
     "approvedLicenses": [
       {
         "id": "CC-BY-4.0",

@@ -168,7 +168,8 @@ if (downloadStatus === 'unavailable') {
   validity = checked.validity;
   feedInfo = checked.feedInfo ?? null;
   problems.push(...checked.problems);
-  const lastServiceDate = validity?.effective?.lastServiceDate ?? null;
+  // Expiry is judged on the usable date, not on the last day that has any trip.
+  const lastServiceDate = validity?.effective?.usableUntil ?? validity?.effective?.lastServiceDate ?? null;
   const expiryStatus = expiry(lastServiceDate);
   if (license.verdict !== 'APPROVED') {
     state = 'LICENSE_UNKNOWN';
@@ -187,7 +188,7 @@ if (downloadStatus === 'unavailable') {
   }
 }
 
-const lastServiceDate = validity?.effective?.lastServiceDate ?? source.validUntil ?? null;
+const lastServiceDate = validity?.effective?.usableUntil ?? validity?.effective?.lastServiceDate ?? source.validUntil ?? null;
 const report = {
   schema: 'source-candidate-report-v1',
   territory: sources.territory,

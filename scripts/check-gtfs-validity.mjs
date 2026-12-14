@@ -117,6 +117,14 @@ const consecutiveFromToday = (() => {
 })();
 const horizonDays = lastService === null ? null : asDayNumber(lastService) - todayNumber;
 
+// The date a traveller can rely on is not the last day that has any trip: a feed may carry days with no service at all, or a
+// few residual trips after the publisher's own horizon. So it is the last day of the unbroken run of service days from the
+// reference date, further bounded by the horizon the publisher declares per network where the feed has it (AMAT:
+// surface_end_date and mm_end_date in feed_info.txt). It is never later than the last scheduled day.
+const feedInfo = rows('feed_info.txt')?.[0] ?? {};
+const declaredNetworkEnds = ['surface_end_date', 'mm_end_date'].map((name) => feedInfo[name]).filter((value) => validCompact(value ?? '')).map(iso);
+const usableUntil = consecutiveFromToday === 0 ? null : [fromDayNumber(todayNumber + consecutiveFromToday - 1), ...declaredNetworkEnds].sort()[0];
+
 const problems = [];
 if (lastService === null) problems.push('NO_EFFECTIVE_SERVICE: no service day has any trip');
 if (!serviceDays.has(today)) problems.push(`NO_SERVICE_TODAY: ${today} has no service`);
@@ -128,7 +136,7 @@ const report = {
   timezone,
   referenceDate: today,
   declared: { firstDate: declaredFirst, lastDate: declaredLast },
-  effective: { firstServiceDate: firstService, lastServiceDate: lastService, serviceDaysFromToday: futureDays.length, consecutiveServiceDaysFromToday: consecutiveFromToday, horizonDaysAfterToday: horizonDays },
+  effective: { firstServiceDate: firstService, lastServiceDate: lastService, serviceDaysFromToday: futureDays.length, consecutiveServiceDaysFromToday: consecutiveFromToday, horizonDaysAfterToday: horizonDays, usableUntil, declaredNetworkEnds },
   trips: trips.length,
   servicesWithTrips: servicesWithTrips.size,
   requirements: { minimumFutureDays, mustCoverUntil: mustCoverUntil === '' ? null : mustCoverUntil },

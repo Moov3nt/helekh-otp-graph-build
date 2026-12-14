@@ -66,7 +66,11 @@ export function buildNotice(report) {
     UPDATED_EXPIRING: 'new valid feed is expiring',
     UNCHANGED: 'source healthy',
   };
-  const title = `[source monitor] ${report.territory}/${report.source}: ${titles[snapshot.kind]}`;
+  // Coverage running out is said in so many words: critical at three days or less, exhausted once the usable date has passed.
+  const critical = report.state === 'EXPIRING' && snapshot.warningLevelDays !== null && snapshot.warningLevelDays <= 3;
+  const headline = report.state === 'EXPIRED' ? 'transit coverage exhausted'
+    : critical ? `CRITICAL: ${titles[snapshot.kind]} (3 days or less)` : titles[snapshot.kind];
+  const title = `[source monitor] ${report.territory}/${report.source}: ${headline}`;
   const body = [
     markerFor(report.territory, report.source),
     fingerprintMarker(fingerprint),
@@ -82,7 +86,7 @@ export function buildNotice(report) {
     `| ZIP integrity | \`${display(snapshot.zipIntegrity)}\` |`,
     `| Licence | \`${display(snapshot.licenseVerdict)}\` |`,
     `| GTFS validity | \`${display(snapshot.validityVerdict)}\` |`,
-    `| Effective last service date | \`${display(snapshot.lastServiceDate)}\` |`,
+    `| Usable until (last reliable service date) | \`${display(snapshot.lastServiceDate)}\` |`,
     `| Expiry threshold reached | \`${display(snapshot.warningLevelDays)} days\` |`,
     `| Problems | \`${snapshot.problems.length === 0 ? 'none' : snapshot.problems.map(display).join(', ')}\` |`,
     '',
