@@ -100,6 +100,9 @@ jobs:
         with:
           artifact-ids: ${{ steps.record.outputs.artifact_id }}
           path: evaluation/records
+          # the record belongs to an earlier run: without these the action only looks in this one
+          run-id: ${{ steps.record.outputs.build_run_id }}
+          github-token: ${{ github.token }}
 
       - name: Verify build-run provenance and graph retention
         id: artifact_set
