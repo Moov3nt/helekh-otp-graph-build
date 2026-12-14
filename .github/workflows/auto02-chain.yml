@@ -175,7 +175,7 @@ jobs:
             if [[ "$(cat draft.txt)" == "false" ]]; then echo "already published: $tag"; exit 0; fi
           else
             gh release create "$tag" --draft --target "$(git rev-parse HEAD)" --title "Qualified OTP graph $tag" \
-              --notes "Built and qualified by AUTO-02. Usable until $(jq -r .usableUntil publication.json). See NOTICE.md for data licences."
+              --notes "Built and qualified by AUTO-02. Usable until $(jq -r .usableUntil publication.json). Database licence ODbL 1.0 (© OpenStreetMap contributors); timetable: Comune di Milano / AMAT, CC BY 4.0, processed. See NOTICE.md."
           fi
           # assets first, publication last: the server never sees a partial release
           gh release upload "$tag" --clobber bundle/graph.obj.zst bundle/manifest.json bundle/routing-check.json \

@@ -122,10 +122,10 @@ commit made from what the existing promotion writes, answers `BUILD_REQUIRED`.
 in `feed_info.txt` (`surface_end_date`, `mm_end_date`), not the last day that has any trip. Alerts use it: thresholds at
 21, 14, 7 and 3 days (critical), then "coverage exhausted".
 
-## Licence gate (14 December 2026): not passed, publication stays off
+## Licence gate (14 December 2026, revised): passed for Milan, not for Roma
 
-- No source found settles whether a third party may distribute a database combining OpenStreetMap (ODbL 1.0) with a CC BY 4.0
-  timetable: CC BY 4.0 section 2(a)(5)(B) forbids additional restricting terms, ODbL adds share-alike and notice duties.
-- The application does not show the timetable attribution, nor an OpenStreetMap notice beside route results.
-- To close: written confirmation from Comune di Milano that DS929 may be included in a database distributed under
-  ODbL 1.0 (or a waiver of that restriction), and the two attributions in the application.
+Read from the licence texts; no official source addresses this exact case and this is not legal advice. CC BY 4.0 allows the
+timetable to be part of an ODbL database (sections 4(b) and 3(a)(4)) as long as no term restricting it is added
+(2(a)(5)(B)); the notice therefore leaves the timetable under CC BY 4.0 alone. The waiver the OpenStreetMap Foundation asks
+for is a condition for importing data into OpenStreetMap, not for this distribution: waiting for one was our own caution.
+The Roma timetable is shown as CC BY-SA, which is incompatible with ODbL for a combined database; see `NOTICE.md`.

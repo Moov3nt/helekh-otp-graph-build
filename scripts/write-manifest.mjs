@@ -38,6 +38,15 @@ const manifest = {
   graph: { file: 'graph.obj', bytes: Number(need('--graph-bytes')), sha256: need('--graph-sha256'), compressed: { file: 'graph.obj.zst', bytes: Number(need('--compressed-bytes')), sha256: need('--compressed-sha256') } },
   routingCheck: { verdict: smoke.verdict, itineraryCount: smoke.itineraryCount, itinerariesWithTransit: smoke.itinerariesWithTransit, query: smoke.query },
   usableUntil,
+  licensing: {
+    graphDatabase: { license: 'ODbL-1.0', url: 'https://opendatacommons.org/licenses/odbl/1-0/' },
+    contents: [
+      { source: 'gtfs', license: sources.gtfs.license, licenseUrl: sources.gtfs.licenseUrl, attribution: sources.gtfs.attribution, note: 'Not relicensed: no ODbL condition applies to the timetable data.' },
+      { source: 'osm', license: sources.osm.license, attribution: sources.osm.attribution },
+    ],
+    modifications: 'Parsed, filtered, linked and serialised into a routing graph by OpenTripPlanner; no manual edit.',
+    rebuild: 'https://github.com/Moov3nt/helekh-otp-graph-build',
+  },
   note: 'The graph answers transit queries only for dates inside the GTFS validity above. After usableUntil rebuild from a newer feed.',
 };
 writeFileSync(need('--out'), `${JSON.stringify(manifest, null, 2)}\n`);
